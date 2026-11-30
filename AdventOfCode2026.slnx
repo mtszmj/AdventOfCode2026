@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/files/">
+    <File Path=".gitignore" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="AdventOfCode2026/AdventOfCode2026.csproj" />
+</Solution>
