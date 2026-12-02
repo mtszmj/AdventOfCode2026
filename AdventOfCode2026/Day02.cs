@@ -32,19 +32,13 @@ public class Day02
         foreach (var position in input)
         {
             var index = Indexes[position];
-            if (index == previousIndex)
+            var singleDistance = (index - previousIndex) switch
             {
-                distance += IndexesCount;
-            }
-            else if (index > previousIndex)
-            {
-                distance += index - previousIndex;
-            }
-            else
-            {
-                distance += IndexesCount - previousIndex + index;
-            }
-
+                0 => IndexesCount,
+                > 0 => index - previousIndex,
+                < 0 => IndexesCount - previousIndex + index
+            };
+            distance += singleDistance;
             previousIndex = index;
         }
         return distance;
