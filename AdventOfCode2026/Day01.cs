@@ -6,6 +6,16 @@ public class Day01
 {
     public long Part1(string input)
     {
+        return Solve(input, false);
+    }
+
+    public long Part2(string input)
+    {
+        return Solve(input, true);
+    }
+
+    private static long Solve(string input, bool ascending)
+    {
         var counter = new Dictionary<long, long>();
         foreach (var value in input.SplitToLines().Select(long.Parse))
         {
@@ -16,8 +26,9 @@ public class Day01
             else counter[value] = 1L;
         }
 
-        var result = counter
-            .OrderByDescending(v => v.Value)
+        var queryable = counter.AsEnumerable();
+        queryable = ascending ? queryable.OrderBy(x => x.Value) : queryable.OrderByDescending(x => x.Value);
+        var result = queryable
             .Take(3)
             .Select(v => v.Key)
             .Aggregate(1L, (a, b) => a * b);
@@ -63,5 +74,21 @@ public class Day01Tests
         var result = new Day01().Part1(Read.Day(1));
         
         Assert.Equal(485695285L, result);
+    }
+    
+    [Fact]
+    public void Part2Example()
+    {
+        var result = new Day01().Part2(Example);
+        
+        Assert.Equal(193050, result);
+    }
+    
+    [Fact]
+    public void Part2()
+    {
+        var result = new Day01().Part2(Read.Day(1));
+        
+        Assert.Equal(104035328L, result);
     }
 }
