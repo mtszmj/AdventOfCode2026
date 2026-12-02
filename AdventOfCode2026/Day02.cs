@@ -1,4 +1,6 @@
-﻿using AdventOfCode2026.Helpers;
+﻿using System.Diagnostics;
+using System.Text;
+using AdventOfCode2026.Helpers;
 
 namespace AdventOfCode2026;
 
@@ -9,10 +11,22 @@ public class Day02
     {
         ['r'] = 0, ['o'] = 1, ['y'] = 2, ['g'] = 3, ['b'] = 4, ['v'] = 5
     };
+
+    private int IndexesCount => Indexes.Count;
     
     public long Part1(string input)
     {
-        var count = Indexes.Count;
+        return Solve(input);
+    }
+
+    public long Part2(string input)
+    {
+        var program = Rearrange(input);
+        return Solve(program);
+    }
+
+    private long Solve(string input)
+    {
         long distance = 0;
         var previousIndex = Indexes[StartingPosition];
         foreach (var position in input)
@@ -20,7 +34,7 @@ public class Day02
             var index = Indexes[position];
             if (index == previousIndex)
             {
-                distance += count;
+                distance += IndexesCount;
             }
             else if (index > previousIndex)
             {
@@ -28,7 +42,7 @@ public class Day02
             }
             else
             {
-                distance += count - previousIndex + index;
+                distance += IndexesCount - previousIndex + index;
             }
 
             previousIndex = index;
@@ -36,9 +50,34 @@ public class Day02
         return distance;
     }
 
-    public long Part2(string input)
+    private string Rearrange(string input)
     {
-        return 0;
+        var programElements = input
+            .GroupBy(c => c)
+            .ToDictionary(g => g.Key, g => g.Count());
+
+        var program = new StringBuilder();
+        // first 'r'
+        if(programElements.TryGetValue(StartingPosition, out var count))
+        {
+            program.Append(StartingPosition, count);
+        }
+
+        foreach (var position in Indexes
+                     .Where(x => x.Key != StartingPosition)
+                     .OrderByDescending(x => x.Value)
+                     .Select(x => x.Key))
+        {
+            if(programElements.TryGetValue(position, out count))
+            {
+                program.Append(position, count);
+            }
+        }
+
+        var line = program.ToString();
+        Debug.Assert(line.Length == input.Length);
+
+        return line;
     }
 }
 
@@ -63,13 +102,14 @@ public class Day02Tests
     {
         var result = new Day02().Part1(Read.Day(02));
 
-        Assert.Equal(-1, result);
+        Assert.Equal(3505, result);
     }
 
     [Theory]
-    [InlineData("roygbv", 11)]
-    [InlineData("vbgyor", 30)]
-    [InlineData("vvvvvv", 35)]
+    [InlineData("rybryb", 32)]
+    [InlineData("vrvbvg", 33)]
+    [InlineData("groovyyoyo", 55)]
+    [InlineData("roygbvroygbvroygbv", 103)]
     public void Part2Example(string program, long expectedDistance)
     {
         var result = new Day02().Part2(program);
@@ -82,6 +122,6 @@ public class Day02Tests
     {
         var result = new Day02().Part2(Read.Day(02));
 
-        Assert.Equal(-1, result);
+        Assert.Equal(5869, result);
     }
 }
