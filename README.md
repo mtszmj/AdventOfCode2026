@@ -4,4 +4,4 @@
 
 |                    | Day | Code |
 |:------------------:|:-------------------------------------------------:|:------------------:|
-| :heavy_check_mark: | [Puzzle 01](https://adventofcode.com/2026/day/1)  | [Day 01](Day01.cs) |
+| :heavy_check_mark: | [Puzzle 01](https://adventofcode.com/2026/day/1)  | [Day 01](AdventOfCode2026/Day01.cs) |
