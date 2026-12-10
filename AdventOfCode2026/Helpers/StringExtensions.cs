@@ -2,11 +2,17 @@
 
 public static class StringExtensions
 {
+    /// <summary>
+    /// Split to array by new line
+    /// </summary>
     public static string[] SplitToLines(this string text)
     {
         return text.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     }
-    
+
+    /// <summary>
+    /// Split to array by separator (default ' ')
+    /// </summary>
     public static IEnumerable<string[]> SplitLinesBy(this string text,  char separator = ' ')
     {
         return text.SplitToLines()
