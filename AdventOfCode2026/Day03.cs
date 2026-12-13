@@ -272,6 +272,6 @@ public class Day03Tests
     {
         var result = new Day03().Part2(Read.Day(03));
 
-        Assert.Equal(-1, result);
+        Assert.Equal(1115, result);
     }
 }
