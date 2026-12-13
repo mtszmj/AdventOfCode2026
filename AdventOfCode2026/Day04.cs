@@ -1,6 +1,4 @@
-﻿using System.Collections;
-using System.Reflection.Metadata;
-using System.Text;
+﻿using System.Text;
 using System.Text.RegularExpressions;
 using AdventOfCode2026.Helpers;
 
@@ -14,10 +12,116 @@ public class Day04
     public long Part1(string input)
     {
         var lines = input.SplitToLines();
-        return lines.Select(SolveOne).Sum();
+        return lines.Select(Solve).Sum();
     }
 
-    private long SolveOne(string input)
+    private bool CheckInstruction(string input, string instruction)
+    {
+        foreach(var chunk in input.Chunk(instruction.Length))
+        {
+            if (chunk.Length == instruction.Length && !chunk.SequenceEqual(instruction))
+            {
+                return false;
+            }
+            else if (chunk.Length != instruction.Length) // last chunk
+            {
+                var instructionPart = instruction[0..chunk.Length];
+                var correct = chunk.SequenceEqual(instructionPart);
+                return correct;
+            }
+            // continue to next chunk
+        }
+
+        return true;
+    }
+
+    public long Part2(string input)
+    {
+        var code = CombineCode(input);
+
+        return Solve(code);
+    }
+
+    private long Solve(string code)
+    {
+        for (var index = 0; index < code.Length; index++) // code can be from 1 length up to whole code length
+        {
+            var instruction = new StringBuilder(code[0..(index + 1)]); // first Index+1 letters tested as instruction
+            var instructionRegex = InstructionRegex(instruction.ToString());
+
+            var isInstructionCorrect = true;
+            foreach (var chunk in code.Chunk(instruction.Length))
+            {
+                // fill instruction from chunk - if current instruction code have blank, but chunk has a letter - fill (every chunk must have the same letter)
+                for (var i = 0; i < chunk.Length; i++)
+                {
+                    var c = chunk[i];
+                    if (c != _blank && instruction[i] == _blank)
+                    {
+                        instruction[i] = c;
+                        instructionRegex = InstructionRegex(instruction.ToString());
+                    }
+                    else if (c != _blank && c != instruction[i]) // if there is already a conflict - break early
+                    {
+                        isInstructionCorrect = false;
+                        break;
+                    }
+                }
+
+                if (!isInstructionCorrect)
+                {
+                    break;
+                }
+                
+                // fill chunk from instruction - in order for comparison, fill blank positions from instruction if it has known value
+                for (var i = 0; i < instruction.Length && i < chunk.Length; i++)
+                {
+                    if (chunk[i] == _blank && instruction[i] != _blank)
+                    {
+                        chunk[i] = instruction[i];
+                    }
+                }
+
+                if(chunk.Length == instruction.Length)
+                {
+                    var text = string.Join("", chunk);
+                    var match = Regex.IsMatch(text, instructionRegex);
+                    if (!match)
+                    {
+                        isInstructionCorrect = false;
+                        break;
+                    }
+                }
+                if (chunk.Length < instruction.Length)
+                {
+                    var text = string.Join("", chunk);
+                    var instructionPart = InstructionRegex(instruction.ToString()[0..chunk.Length]);
+                    isInstructionCorrect = Regex.IsMatch(text, instructionPart);
+                    break;
+                }
+            }
+
+            if (isInstructionCorrect)
+            {
+                return index + 1;
+            }
+        }
+
+        return -1;
+    }
+
+    public string InstructionRegex(string instruction)
+    {
+        return $"^{instruction.Replace("?", ".")}$";
+    }
+
+    public string CombineCode(string input)
+    {
+        var singleCode = string.Join("", input.SplitToLines());
+        return singleCode;
+    }
+
+    private long SolveOneByBruteForce(string input)
     {
         List<string> possibleInputs = new List<string>();
         if (!input.Contains(_blank))
@@ -91,103 +195,6 @@ public class Day04
 
         return -1;
     }
-
-    private bool CheckInstruction(string input, string instruction)
-    {
-        foreach(var chunk in input.Chunk(instruction.Length))
-        {
-            if (chunk.Length == instruction.Length && !chunk.SequenceEqual(instruction))
-            {
-                return false;
-            }
-            else if (chunk.Length != instruction.Length) // last chunk
-            {
-                var instructionPart = instruction[0..chunk.Length];
-                var correct = chunk.SequenceEqual(instructionPart);
-                return correct;
-            }
-            // continue to next chunk
-        }
-
-        return true;
-    }
-
-    public long Part2(string input)
-    {
-        var code = CombineCode(input);
-
-        // var instruction = new StringBuilder();
-        for (var index = 0; index < code.Length; index++)
-        {
-            var instruction = new StringBuilder(code[0..(index + 1)]);
-            var instructionRegex = $"^{instruction.ToString().Replace('?', '.')}$";
-
-            var isInstructionCorrect = true;
-            foreach (var chunk in code.Chunk(instruction.Length))
-            {
-                // fill instruction from chunk
-                for (var i = 0; i < chunk.Length; i++)
-                {
-                    var c = chunk[i];
-                    if (c != _blank && instruction[i] == _blank)
-                    {
-                        instruction[i] = c;
-                        instructionRegex = $"^{instruction.ToString().Replace('?', '.')}$";
-                    }
-                    else if (c != _blank && c != instruction[i])
-                    {
-                        isInstructionCorrect = false;
-                        break;
-                    }
-                }
-
-                if (!isInstructionCorrect)
-                {
-                    break;
-                }
-                
-                // fill chunk from instruction
-                for (var i = 0; i < instruction.Length && i < chunk.Length; i++)
-                {
-                    if (chunk[i] == _blank && instruction[i] != _blank)
-                    {
-                        chunk[i] = instruction[i];
-                    }
-                }
-
-                if(chunk.Length == instruction.Length)
-                {
-                    var text = string.Join("", chunk);
-                    var match = Regex.IsMatch(text, instructionRegex);
-                    if (!match)
-                    {
-                        isInstructionCorrect = false;
-                        break;
-                    }
-                }
-                if (chunk.Length < instruction.Length)
-                {
-                    var text = string.Join("", chunk);
-                    var instructionPart = $"^{instruction.ToString()[0..chunk.Length].Replace("?", ".")}$";
-                    isInstructionCorrect = Regex.IsMatch(text, instructionPart);
-                    break;
-                }
-            }
-
-            if (isInstructionCorrect)
-            {
-                return index + 1;
-            }
-        }
-        
-        return -1;
-    }
-
-    public string CombineCode(string input)
-    {
-        var singleCode = string.Join("", input.SplitToLines());
-        return singleCode;
-    }
 }
 
 public class Day04Tests
@@ -221,7 +228,7 @@ public class Day04Tests
         Assert.Equal(expected, result);
     }
 
-    [Fact(Skip="Brute Force takes long time")]
+    [Fact]
     public void Part1()
     {
         var result = new Day04().Part1(Read.Day(04));
