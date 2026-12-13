@@ -1,12 +1,78 @@
-﻿using AdventOfCode2026.Helpers;
+﻿using System.Collections;
+using AdventOfCode2026.Helpers;
 
 namespace AdventOfCode2026;
 
 public class Day04
 {
+    private readonly char[] _colors = ['r', 'o', 'y', 'g', 'b', 'v'];
+    private readonly char _blank = '?';
+    
     public long Part1(string input)
     {
-        return 0;
+        var lines = input.SplitToLines();
+        return lines.Select(SolveOne).Sum();
+    }
+
+    private long SolveOne(string input)
+    {
+        List<string> possibleInputs = new List<string>();
+        if (!input.Contains(_blank))
+        {
+            possibleInputs.Add(input);
+        }
+        else
+        {
+            var queue = new Queue<string>();
+            for (var index = 0; index < input.Length; index++)
+            {
+                if (index == 0)
+                {
+                    var first = input[index];
+                    if (first != _blank)
+                    {
+                        queue.Enqueue(first.ToString());
+                    }
+                    else
+                    {
+                        foreach (var c in _colors)
+                        {
+                            queue.Enqueue(c.ToString());
+                        }
+                    }
+                }
+                else
+                {
+                    var newQueue = new Queue<string>();
+                    while (queue.TryDequeue(out var element))
+                    {
+                        if (element.Length != index)
+                        {
+                            throw new InvalidOperationException("Check");
+                        }
+
+                        if (input[index] != _blank)
+                        {
+                            newQueue.Enqueue($"{element}{input[index]}");
+                        }
+                        else
+                        {
+                            foreach (var c in _colors)
+                            {
+                                newQueue.Enqueue($"{element}{c.ToString()}");
+                            }
+                        }
+                    }
+
+                    queue = newQueue;
+                }
+            }
+            
+            possibleInputs.AddRange(queue);
+        }
+
+        var result = possibleInputs.Select(CountInstructions).Min();
+        return result;
     }
 
     public long CountInstructions(string input)
@@ -65,13 +131,27 @@ public class Day04Tests
 
         Assert.Equal(expected, result);
     }
+    
+    [Theory]
+    [InlineData("rgbrgbrgbr", 3)]
+    [InlineData("?rv", 2)]
+    [InlineData("o??v???y", 5)]
+    [InlineData("??bg?v??", 4)]
+    [InlineData("??b?????", 1)]
+    [InlineData("???", 1)]
+    public void Part1Example(string input, int expected)
+    {
+        var result = new Day04().Part1(input);
+
+        Assert.Equal(expected, result);
+    }
 
     [Fact]
     public void Part1()
     {
         var result = new Day04().Part1(Read.Day(04));
 
-        Assert.Equal(-1, result);
+        Assert.Equal(8157, result);
     }
 
     // [Fact]
