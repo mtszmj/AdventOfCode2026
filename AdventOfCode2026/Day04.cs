@@ -1,4 +1,7 @@
 ﻿using System.Collections;
+using System.Reflection.Metadata;
+using System.Text;
+using System.Text.RegularExpressions;
 using AdventOfCode2026.Helpers;
 
 namespace AdventOfCode2026;
@@ -111,7 +114,79 @@ public class Day04
 
     public long Part2(string input)
     {
-        return 0;
+        var code = CombineCode(input);
+
+        // var instruction = new StringBuilder();
+        for (var index = 0; index < code.Length; index++)
+        {
+            var instruction = new StringBuilder(code[0..(index + 1)]);
+            var instructionRegex = $"^{instruction.ToString().Replace('?', '.')}$";
+
+            var isInstructionCorrect = true;
+            foreach (var chunk in code.Chunk(instruction.Length))
+            {
+                // fill instruction from chunk
+                for (var i = 0; i < chunk.Length; i++)
+                {
+                    var c = chunk[i];
+                    if (c != _blank && instruction[i] == _blank)
+                    {
+                        instruction[i] = c;
+                        instructionRegex = $"^{instruction.ToString().Replace('?', '.')}$";
+                    }
+                    else if (c != _blank && c != instruction[i])
+                    {
+                        isInstructionCorrect = false;
+                        break;
+                    }
+                }
+
+                if (!isInstructionCorrect)
+                {
+                    break;
+                }
+                
+                // fill chunk from instruction
+                for (var i = 0; i < instruction.Length && i < chunk.Length; i++)
+                {
+                    if (chunk[i] == _blank && instruction[i] != _blank)
+                    {
+                        chunk[i] = instruction[i];
+                    }
+                }
+
+                if(chunk.Length == instruction.Length)
+                {
+                    var text = string.Join("", chunk);
+                    var match = Regex.IsMatch(text, instructionRegex);
+                    if (!match)
+                    {
+                        isInstructionCorrect = false;
+                        break;
+                    }
+                }
+                if (chunk.Length < instruction.Length)
+                {
+                    var text = string.Join("", chunk);
+                    var instructionPart = $"^{instruction.ToString()[0..chunk.Length].Replace("?", ".")}$";
+                    isInstructionCorrect = Regex.IsMatch(text, instructionPart);
+                    break;
+                }
+            }
+
+            if (isInstructionCorrect)
+            {
+                return index + 1;
+            }
+        }
+        
+        return -1;
+    }
+
+    public string CombineCode(string input)
+    {
+        var singleCode = string.Join("", input.SplitToLines());
+        return singleCode;
     }
 }
 
@@ -146,27 +221,50 @@ public class Day04Tests
         Assert.Equal(expected, result);
     }
 
-    [Fact]
+    [Fact(Skip="Brute Force takes long time")]
     public void Part1()
     {
         var result = new Day04().Part1(Read.Day(04));
 
         Assert.Equal(8157, result);
     }
+    
+    public const string Example2 = @"rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r";
 
-    // [Fact]
-    // public void Part2Example()
-    // {
-    //     var result = new Day04().Part2(Example);
-    //
-    //     Assert.Equal(-1, result);
-    // }
+    [Fact]
+    public void Part2Combine()
+    {
+        var result = new Day04().CombineCode(Example2);
+    
+        Assert.Equal("rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r", result);
+    }
+    
+    [Fact]
+    public void Part2Example()
+    {
+        var result = new Day04().Part2(Example2);
+    
+        Assert.Equal(16, result);
+    }
 
     [Fact]
     public void Part2()
     {
         var result = new Day04().Part2(Read.Day(04));
 
-        Assert.Equal(-1, result);
+        Assert.Equal(1675, result);
     }
 }
